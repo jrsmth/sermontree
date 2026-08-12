@@ -28,6 +28,7 @@ export function createBlankSermon(): Sermon {
     id: createId('sermon'),
     title: 'Untitled Sermon',
     passage: '',
+    preachedOn: '',
     root: {
       id: createId('big-idea'),
       type: 'big-idea',

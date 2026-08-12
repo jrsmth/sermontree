@@ -22,6 +22,9 @@ export function validateSermon(sermon: unknown): ValidationResult {
   if ('passage' in sermon && sermon.passage !== undefined && typeof sermon.passage !== 'string') {
     errors.push('Sermon passage must be a string.');
   }
+  if ('preachedOn' in sermon && sermon.preachedOn !== undefined && typeof sermon.preachedOn !== 'string') {
+    errors.push('Sermon preachedOn date must be a string.');
+  }
   validateNode(sermon.root, 'root', errors);
 
   if (isObject(sermon.root) && sermon.root.type !== 'big-idea') {

@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "sermon": {
+    "id": "matthew-18-10-14-2026-08-23",
+    "title": "The Shepherd Who Searches",
+    "passage": "Matthew 18:10-14",
+    "preachedOn": "2026-08-23",
+    "root": {
+      "id": "mt18-big-idea",
+      "type": "big-idea",
+      "order": 0,
+      "headline": "The Father treasures every little one, and his Son searches until the wandering one is brought home.",
+      "notes": "Keep the sermon centred on the Father's will in verse 14. The passage is not sentimental; it confronts contempt, reveals heavenly concern, and displays the seeking heart of God.",
+      "children": [
+        {
+          "id": "mt18-movement-1",
+          "type": "movement",
+          "order": 0,
+          "headline": "Do not despise the little ones",
+          "notes": "Open with Jesus' warning in verse 10. The church must not treat vulnerable disciples as disposable, inconvenient, or beneath serious attention.",
+          "children": [
+            {
+              "id": "mt18-support-1-1",
+              "type": "support",
+              "order": 0,
+              "headline": "Jesus names contempt as a spiritual danger",
+              "notes": "Contempt can appear as irritation, neglect, superiority, or impatience with weakness.",
+              "children": [
+                {
+                  "id": "mt18-deep-1-1-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Define the little ones from the chapter context",
+                  "notes": "Connect verse 10 with the child in Matthew 18:1-5 and the believing little ones in 18:6. The category includes those who are humble, vulnerable, new, weak, overlooked, or easily harmed.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-1-1-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Expose everyday forms of despising",
+                  "notes": "Name subtle examples: dismissing questions, avoiding costly care, preferring impressive people, measuring worth by usefulness, or treating strugglers as interruptions.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-1-1-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Press the warning personally",
+                  "notes": "Ask where impatience has become contempt. Invite repentance from attitudes that make vulnerable disciples feel unsafe or unseen.",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "mt18-support-1-2",
+              "type": "support",
+              "order": 1,
+              "headline": "Heaven pays attention to those we overlook",
+              "notes": "Verse 10 lifts our eyes: their angels always see the Father's face. However understood, the point is unmistakable heavenly concern.",
+              "children": [
+                {
+                  "id": "mt18-deep-1-2-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Handle the angels phrase with care",
+                  "notes": "Avoid speculative detail. Emphasise the plain pastoral force: the little ones are represented before God and are not forgotten by heaven.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-1-2-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Contrast human status with divine attention",
+                  "notes": "Those who may not command a room are nevertheless known in the courts of heaven. Their dignity is not granted by us.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-1-2-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Apply this to church culture",
+                  "notes": "A healthy church measures its culture by how safe and valued the least impressive, least confident, and most fragile disciples are.",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "mt18-support-1-3",
+              "type": "support",
+              "order": 2,
+              "headline": "The Father's face changes how we see people",
+              "notes": "If the Father receives them, we must not belittle them.",
+              "children": [
+                {
+                  "id": "mt18-deep-1-3-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Move from doctrine to posture",
+                  "notes": "The command is not merely to think correctly about vulnerable people, but to treat them in line with their Father's regard.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-1-3-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Name practical signs of honour",
+                  "notes": "Listening, protecting, making room, following up, slowing down, and refusing jokes or habits that make weakness unsafe.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-1-3-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Transition to the searching shepherd",
+                  "notes": "Jesus does not only forbid contempt. He shows us the active care of God for the one who has gone astray.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mt18-movement-2",
+          "type": "movement",
+          "order": 1,
+          "headline": "The shepherd searches for the one",
+          "notes": "The parable turns attention from the ninety-nine on the mountain to the one sheep that wandered.",
+          "children": [
+            {
+              "id": "mt18-support-2-1",
+              "type": "support",
+              "order": 0,
+              "headline": "The one is not written off",
+              "notes": "The shepherd's action reveals the value of the wanderer.",
+              "children": [
+                {
+                  "id": "mt18-deep-2-1-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Explain the force of leaving the ninety-nine",
+                  "notes": "The point is not carelessness toward the ninety-nine, but the shepherd's refusal to abandon the missing one.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-2-1-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Describe wandering without caricature",
+                  "notes": "Wandering may be rebellion, confusion, hurt, fear, shame, isolation, or slow drift. Keep the tone pastoral and truthful.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-2-1-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Apply to those who feel expendable",
+                  "notes": "Speak to the person who assumes their absence would not matter. In this parable, the shepherd notices the missing one.",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "mt18-support-2-2",
+              "type": "support",
+              "order": 1,
+              "headline": "The search is active, not theoretical",
+              "notes": "The shepherd goes in search. Divine care moves toward the lost.",
+              "children": [
+                {
+                  "id": "mt18-deep-2-2-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Show the verbs of pursuit",
+                  "notes": "He leaves, goes, searches, and finds. The Father's will is embodied in pursuing action.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-2-2-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Connect the shepherd to Christ's mission",
+                  "notes": "Without forcing the parable beyond the text, show how Jesus himself embodies the seeking heart of God.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-2-2-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Call the church to searching care",
+                  "notes": "Pastoral love does not merely lament absence. It notices, prays, contacts, visits, and welcomes back.",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "mt18-support-2-3",
+              "type": "support",
+              "order": 2,
+              "headline": "The found sheep brings joy",
+              "notes": "Verse 13 moves from effort to joy. Recovery is not met with resentment.",
+              "children": [
+                {
+                  "id": "mt18-deep-2-3-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Emphasise joy over suspicion",
+                  "notes": "The shepherd rejoices more over the found sheep. A returning wanderer should meet gladness before interrogation.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-2-3-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Guard against resentment in the ninety-nine",
+                  "notes": "Faithful presence must not turn into bitterness when costly attention is given to someone who strayed.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-2-3-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Invite a culture of celebration",
+                  "notes": "Encourage the church to mark restoration with humility and joy, knowing all are kept by grace.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mt18-movement-3",
+          "type": "movement",
+          "order": 2,
+          "headline": "The Father wills that none should perish",
+          "notes": "Verse 14 gives the theological centre: the Father is not willing that one of these little ones should perish.",
+          "children": [
+            {
+              "id": "mt18-support-3-1",
+              "type": "support",
+              "order": 0,
+              "headline": "God's will is personal and particular",
+              "notes": "The text says not one of these little ones. The Father's care is not abstract.",
+              "children": [
+                {
+                  "id": "mt18-deep-3-1-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Stress the phrase not one",
+                  "notes": "The individual matters. The count is not complete while the missing one remains in danger.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-3-1-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Correct faceless church thinking",
+                  "notes": "Programs, attendance, and overall health cannot replace personal care for actual people with names and stories.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-3-1-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Comfort anxious believers",
+                  "notes": "The Father is not indifferent to your weakness. His will is not your destruction but your rescue.",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "mt18-support-3-2",
+              "type": "support",
+              "order": 1,
+              "headline": "Perishing is the danger behind wandering",
+              "notes": "Do not make the passage merely about feeling lost. Jesus speaks with eternal seriousness.",
+              "children": [
+                {
+                  "id": "mt18-deep-3-2-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Keep the warning sober",
+                  "notes": "Wandering is not harmless. The shepherd searches because the danger is real.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-3-2-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Avoid sentimentalising rescue",
+                  "notes": "The joy of finding is bright because the peril was dark. Rescue is mercy, not merely emotional reassurance.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-3-2-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "Call for response",
+                  "notes": "Invite hearers to be found by Christ and to stop hiding, drifting, or refusing help.",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "mt18-support-3-3",
+              "type": "support",
+              "order": 2,
+              "headline": "The church must mirror the Father's will",
+              "notes": "The final application returns to the community: do not despise, and do go after.",
+              "children": [
+                {
+                  "id": "mt18-deep-3-3-1",
+                  "type": "deep-dive",
+                  "order": 0,
+                  "headline": "Name concrete responsibilities",
+                  "notes": "Protect children, pursue straying members, care for bruised believers, and refuse systems where quiet suffering goes unnoticed.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-3-3-2",
+                  "type": "deep-dive",
+                  "order": 1,
+                  "headline": "Hold together truth and tenderness",
+                  "notes": "Searching love is not permissive indifference. It is truthful, patient, sacrificial care aimed at restoration.",
+                  "children": []
+                },
+                {
+                  "id": "mt18-deep-3-3-3",
+                  "type": "deep-dive",
+                  "order": 2,
+                  "headline": "End with the Father's heart",
+                  "notes": "Close on verse 14. The preacher can ask: who must we stop despising, who must we go after, and where do we need to let ourselves be found?",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

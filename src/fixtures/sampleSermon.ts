@@ -49,6 +49,7 @@ export function createSampleSermon(): Sermon {
     id: 'sample-sermon',
     title: 'Sample SermonTree Sermon',
     passage: 'John 15:1-11',
+    preachedOn: '',
     root: {
       id: 'sample-big-idea',
       type: 'big-idea',

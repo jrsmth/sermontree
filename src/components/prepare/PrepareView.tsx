@@ -19,7 +19,7 @@ type PrepareViewProps = {
 };
 
 export function PrepareView({ sermon, onChange, onReset, onLoadSample, onMessage }: PrepareViewProps) {
-  function updateSermonMeta(field: 'title' | 'passage', value: string) {
+  function updateSermonMeta(field: 'title' | 'passage' | 'preachedOn', value: string) {
     onChange({ ...sermon, [field]: value });
   }
 
@@ -61,6 +61,14 @@ export function PrepareView({ sermon, onChange, onReset, onLoadSample, onMessage
         <label>
           <span>Bible passage</span>
           <input value={sermon.passage ?? ''} onChange={(event) => updateSermonMeta('passage', event.target.value)} />
+        </label>
+        <label>
+          <span>Preaching date</span>
+          <input
+            type="date"
+            value={sermon.preachedOn ?? ''}
+            onChange={(event) => updateSermonMeta('preachedOn', event.target.value)}
+          />
         </label>
         <div className="toolbar-actions">
           <button type="button" onClick={exportJson}>Export JSON</button>

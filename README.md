@@ -15,10 +15,10 @@ The app has two modes:
 
 - `src/domain`: semantic sermon types, tree manipulation, traversal, validation, and expansion helpers.
 - `src/fixtures`: a complete sample sermon covering the full 1-3-9-27 structure.
-- `src/persistence`: localStorage and JSON import/export.
+- `src/persistence`: localStorage, JSON import/export, and static sermon asset loading.
 - `src/components/prepare`: editing workflow.
 - `src/components/preach`: lectern-focused preaching view, breadcrumb, tree, and notes.
-- `src/tests`: pure domain and import/export tests.
+- `public/assets/sermons`: named sermon JSON files and the manifest used by the front end.
 
 Expansion state is separate from sermon data. Opening one branch in Preach mode does not mutate the sermon and does not force unrelated branches open.
 
@@ -29,6 +29,7 @@ type Sermon = {
   id: string;
   title: string;
   passage?: string;
+  preachedOn?: string;
   root: SermonNode;
 };
 
@@ -52,21 +53,50 @@ Rules enforced by the domain layer:
 
 ## JSON Format
 
-Exports use a stable wrapper:
+Exports and sermon assets use a stable wrapper:
 
 ```json
 {
   "schemaVersion": 1,
   "sermon": {
-    "id": "sample-sermon",
-    "title": "Sample SermonTree Sermon",
-    "passage": "John 15:1-11",
+    "id": "matthew-18-10-14-2026-08-23",
+    "title": "The Shepherd Who Searches",
+    "passage": "Matthew 18:10-14",
+    "preachedOn": "2026-08-23",
     "root": {}
   }
 }
 ```
 
 Imports are validated before replacing the current sermon. Invalid JSON or invalid tree structure leaves the existing sermon untouched and shows an error.
+
+## Sermon Assets
+
+Drop sermon configuration files into:
+
+```text
+public/assets/sermons/
+```
+
+Then list them in:
+
+```text
+public/assets/sermons/manifest.json
+```
+
+Example manifest entry:
+
+```json
+{
+  "id": "matthew-18-10-14-2026-08-23",
+  "title": "The Shepherd Who Searches",
+  "passage": "Matthew 18:10-14",
+  "preachedOn": "2026-08-23",
+  "file": "matthew-18-10-14-2026-08-23.json"
+}
+```
+
+The app loads this manifest into the sermon picker in the header. Browsers cannot automatically enumerate files in a folder, so the manifest is the explicit index.
 
 ## Keyboard Shortcuts
 
@@ -87,16 +117,15 @@ npm install
 npm run dev
 ```
 
-## Test
+## Build
 
 ```bash
-npm run test
 npm run build
 ```
 
 ## MVP Limits
 
-There is no backend, authentication, cloud sync, collaboration, Bible API, AI generation, drag-and-drop, or presentation slideshow mode. Sermons are stored in `localStorage` and can be moved between machines with JSON export/import.
+There is no backend, authentication, cloud sync, collaboration, Bible API, AI generation, drag-and-drop, presentation slideshow mode, or automated test suite. Sermons are stored in `localStorage`, can be moved between machines with JSON export/import, and can be loaded from named static asset files.
 
 ## Next Steps
 

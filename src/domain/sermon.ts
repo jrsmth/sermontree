@@ -13,6 +13,7 @@ export type Sermon = {
   id: string;
   title: string;
   passage?: string;
+  preachedOn?: string;
   root: SermonNode;
 };
 
