@@ -1,0 +1,417 @@
+:root {
+  color-scheme: light dark;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f4f2ec;
+  color: #1f2522;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #b8c0b5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2522;
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #3c6f5a;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #d68c45;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 1.25rem;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 auto 1rem;
+  max-width: 1440px;
+}
+
+.app-header h1,
+.panel-heading h2 {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: #587063;
+  font-weight: 800;
+}
+
+.muted {
+  color: #66716a;
+}
+
+.mode-switch,
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mode-switch .active {
+  background: #26483c;
+  color: white;
+  border-color: #26483c;
+}
+
+.status-message {
+  max-width: 1440px;
+  margin: 0 auto 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #fff7ed;
+}
+
+.error {
+  color: #8a2f18;
+}
+
+.prepare-layout,
+.preach-layout {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.prepare-toolbar {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(12rem, 0.7fr) auto;
+  gap: 1rem;
+  align-items: end;
+  padding: 1rem;
+  border: 1px solid #d7d5ca;
+  border-radius: 8px;
+  background: #fbfaf6;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+label span {
+  font-size: 0.82rem;
+  color: #58635d;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid #c9ccc4;
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+  background: #ffffff;
+  color: #1f2522;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b8c0b5;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+}
+
+.file-button input {
+  display: none;
+}
+
+.editor-tree {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.prepare-node {
+  border-left: 4px solid #6c8f7e;
+  background: #fbfaf6;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.prepare-node.support {
+  border-left-color: #c38b42;
+}
+
+.prepare-node.deep-dive {
+  border-left-color: #756a9a;
+}
+
+.prepare-node-grid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(18rem, 1.2fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+
+.node-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.danger {
+  color: #8a2f18;
+}
+
+.prepare-children {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-left: 1rem;
+}
+
+.completion-hint {
+  margin: 1rem 0 0;
+  color: #66716a;
+}
+
+.preach-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
+  gap: 1rem;
+  height: calc(100vh - 7.5rem);
+  min-height: 34rem;
+}
+
+.preach-main,
+.notes-panel {
+  min-height: 0;
+  border: 1px solid #d7d5ca;
+  border-radius: 8px;
+  background: #fbfaf6;
+}
+
+.preach-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.preach-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #d7d5ca;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.breadcrumb li::after {
+  content: "›";
+  margin-left: 0.5rem;
+  color: #8d968f;
+}
+
+.breadcrumb li:last-child::after {
+  content: "";
+}
+
+.breadcrumb button {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.35rem 0.55rem;
+}
+
+.breadcrumb strong {
+  color: #26483c;
+}
+
+.tree-stage {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(13rem, 1fr);
+  gap: 1rem;
+  align-items: center;
+  overflow: auto;
+  padding: 2rem;
+}
+
+.tree-connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tree-connectors line {
+  stroke: #bec8c1;
+  stroke-width: 2;
+}
+
+.tree-column {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+}
+
+.preach-node {
+  display: grid;
+  gap: 0.5rem;
+  min-height: 8rem;
+  text-align: left;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgb(31 37 34 / 0.08);
+}
+
+.preach-node strong {
+  font-size: clamp(1.08rem, 1.6rem, 1.75rem);
+  line-height: 1.22;
+}
+
+.preach-node.current {
+  background: #26483c;
+  color: white;
+  border-color: #26483c;
+}
+
+.preach-node.ancestor {
+  border-color: #d68c45;
+}
+
+.node-meta {
+  color: #587063;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+
+.preach-node.current .node-meta {
+  color: #dce9df;
+}
+
+.notes-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 1.25rem;
+  overflow: hidden;
+}
+
+.notes-copy {
+  overflow: auto;
+  padding-right: 0.5rem;
+  font-size: 1.22rem;
+  line-height: 1.65;
+}
+
+.notes-copy p {
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 980px) {
+  .app-header,
+  .prepare-toolbar,
+  .prepare-node-grid,
+  .preach-layout,
+  .preach-toolbar {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .preach-layout {
+    height: auto;
+  }
+
+  .notes-panel {
+    min-height: 20rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    background: #171c19;
+    color: #f3f4ef;
+  }
+
+  button,
+  input,
+  textarea,
+  .file-button,
+  .prepare-toolbar,
+  .prepare-node,
+  .preach-main,
+  .notes-panel,
+  .preach-node {
+    background: #222923;
+    color: #f3f4ef;
+    border-color: #48544c;
+  }
+
+  .preach-node.current,
+  .mode-switch .active {
+    background: #7aa68e;
+    color: #122018;
+  }
+
+  .muted,
+  .node-meta,
+  label span {
+    color: #a9b5ad;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
