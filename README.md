@@ -1,41 +1,32 @@
 # SermonTree
 
-SermonTree is a local-first React and TypeScript sermon preparation and preaching tool built around one fixed structure:
+SermonTree is a local-first React and TypeScript preaching tool built around one fixed structure:
 
 ```text
-Big Idea -> 3 Movements -> 9 Support points -> 27 Deep Dive points
+one-liner -> three-points -> five-minute -> fifteen-minute
 ```
 
-The app has two modes:
-
-- `Prepare`: edit the sermon title, passage, node headlines, notes, order, and structure.
-- `Preach`: use progressive disclosure to drill into one branch at a time while keeping the current path visible.
+The app is a preaching view that uses progressive disclosure to drill into one branch at a time while keeping the current path visible.
 
 ## Architecture
 
 - `src/domain`: semantic sermon types, tree manipulation, traversal, validation, and expansion helpers.
 - `src/fixtures`: a complete sample sermon covering the full 1-3-9-27 structure.
-- `src/persistence`: localStorage, JSON import/export, and static sermon asset loading.
-- `src/components/prepare`: editing workflow.
-- `src/components/preach`: lectern-focused preaching view, breadcrumb, tree, and notes.
-- `public/assets/sermons`: named sermon JSON files and the manifest used by the front end.
+- `src/persistence`: static sermon asset loading.
+- `src/components/preach`: lectern-focused org-chart-inspired preaching view.
+- `public/assets/sermons`: named sermon JSON files loaded by the front end.
 
-Expansion state is separate from sermon data. Opening one branch in Preach mode does not mutate the sermon and does not force unrelated branches open.
+Selection state is separate from sermon data. Moving through Preach mode does not mutate the sermon.
 
 ## Domain Model
 
 ```ts
-type Sermon = {
-  id: string;
-  title: string;
-  passage?: string;
-  preachedOn?: string;
-  root: SermonNode;
-};
+type Sermon = SermonNode;
 
 type SermonNode = {
   id: string;
-  type: 'big-idea' | 'movement' | 'support' | 'deep-dive';
+  type: 'big-idea' | 'movement' | 'support' | 'deep-dive' | 'leaf';
+  label: string;
   order: number;
   headline: string;
   notes?: string;
@@ -45,30 +36,41 @@ type SermonNode = {
 
 Rules enforced by the domain layer:
 
-- A sermon has one `big-idea` root.
+- A sermon starts with one `one-liner` summary.
 - A node can have at most three children.
-- `deep-dive` nodes cannot have structural children.
-- Children must follow `big-idea -> movement -> support -> deep-dive`.
-- Notes belong inside nodes and do not create a fifth level.
+- `fifteen-minute` nodes may have one keyed leaf.
+- Keyed leaves are opened one card at a time to avoid revealing every leaf at once.
+- Children follow the normalized source sequence: `one-liner -> three-points -> five-minute -> fifteen-minute -> leaf`.
 
 ## JSON Format
 
-Exports and sermon assets use a stable wrapper:
+Sermon assets use the source shape:
 
 ```json
 {
-  "schemaVersion": 1,
-  "sermon": {
-    "id": "matthew-18-10-14-2026-08-23",
-    "title": "The Shepherd Who Searches",
-    "passage": "Matthew 18:10-14",
-    "preachedOn": "2026-08-23",
-    "root": {}
+  "id": 1,
+  "date": "23-08-26",
+  "title": "We Have Value",
+  "passage": {
+    "book": "Matthew",
+    "chapter": 18,
+    "verses": [14, 18],
+    "summary": "Parable of the Lost Sheep"
+  },
+  "one-liner": "I am a lost sheep, whom God has found",
+  "three-points": {
+    "a:personal-need": "I had strayed from God",
+    "b:processing": "God is a shepherd, calling us back to Him",
+    "c:application": "You can follow His voice back to the fold"
+  },
+  "fifteen-minute": {},
+  "leaves": {
+    "b-1-1": "Let's turn our focus back to the text."
   }
 }
 ```
 
-Imports are validated before replacing the current sermon. Invalid JSON or invalid tree structure leaves the existing sermon untouched and shows an error.
+Assets are validated before replacing the current sermon. Invalid JSON or invalid tree structure leaves the existing sermon untouched and shows an error.
 
 ## Sermon Assets
 
@@ -78,37 +80,19 @@ Drop sermon configuration files into:
 public/assets/sermons/
 ```
 
-Then list them in:
-
-```text
-public/assets/sermons/manifest.json
-```
-
-Example manifest entry:
-
-```json
-{
-  "id": "matthew-18-10-14-2026-08-23",
-  "title": "The Shepherd Who Searches",
-  "passage": "Matthew 18:10-14",
-  "preachedOn": "2026-08-23",
-  "file": "matthew-18-10-14-2026-08-23.json"
-}
-```
-
-The app loads this manifest into the sermon picker in the header. Browsers cannot automatically enumerate files in a folder, so the manifest is the explicit index.
+Then add the filename to `sermonAssets` in `src/persistence/assets.ts`. The browser cannot enumerate `public` folders directly, so the app keeps a tiny static list in code rather than using a manifest file.
 
 ## Keyboard Shortcuts
 
 In Preach mode:
 
-- `Enter`: expand the selected node.
-- `Right`: expand and move to the first child.
+- `Enter`: move to the first child.
+- `Right`: move to the first child.
 - `Left`: move to the parent.
 - `Up`: previous sibling.
 - `Down`: next sibling.
-- `Escape`: collapse the selected node or move up one level.
-- `Home`: return to the Big Idea.
+- `Escape`: move up one level.
+- `Home`: return to the one-line summary.
 
 ## Run
 
@@ -125,11 +109,9 @@ npm run build
 
 ## MVP Limits
 
-There is no backend, authentication, cloud sync, collaboration, Bible API, AI generation, drag-and-drop, presentation slideshow mode, or automated test suite. Sermons are stored in `localStorage`, can be moved between machines with JSON export/import, and can be loaded from named static asset files.
+There is no backend, authentication, cloud sync, collaboration, Bible API, AI generation, drag-and-drop, presentation slideshow mode, editing workflow, or automated test suite. Sermons are loaded from named static asset files.
 
 ## Next Steps
 
-- Add richer notes formatting.
 - Add focused accessibility tests for Preach mode keyboard behavior.
 - Add printable outline export.
-- Add optional sermon timing metadata without changing domain node types.

@@ -1,43 +1,44 @@
-export type SermonNodeType = 'big-idea' | 'movement' | 'support' | 'deep-dive';
+export type SermonNodeType = 'big-idea' | 'movement' | 'support' | 'deep-dive' | 'leaf';
 
 export type SermonNode = {
   id: string;
   type: SermonNodeType;
+  label: string;
+  code: string;
   order: number;
   headline: string;
   notes?: string;
   children: SermonNode[];
 };
 
-export type Sermon = {
-  id: string;
-  title: string;
-  passage?: string;
-  preachedOn?: string;
-  root: SermonNode;
+export type SermonPassage = {
+  book: string;
+  chapter: number;
+  verses: number[];
+  summary?: string;
 };
 
-export type SermonDocument = {
-  schemaVersion: 1;
-  sermon: Sermon;
+export type Sermon = SermonNode & {
+  title?: string;
+  date?: string;
+  passage?: SermonPassage;
 };
 
-export const nodeTypeLabels: Record<SermonNodeType, string> = {
-  'big-idea': 'Big Idea',
-  movement: 'Movement',
-  support: 'Support',
-  'deep-dive': 'Deep Dive',
-};
-
-export const nodeTypeDepth: Record<SermonNodeType, number> = {
-  'big-idea': 0,
-  movement: 1,
-  support: 2,
-  'deep-dive': 3,
+export type SermonSource = {
+  id?: string | number;
+  date?: string;
+  title?: string;
+  passage?: SermonPassage;
+  'one-liner'?: string;
+  'three-points'?: Record<string, string>;
+  'five-minute'?: Record<string, Record<string, string>>;
+  'fifteen-minute'?: Record<string, Record<string, Record<string, string>>>;
+  leaves?: Record<string, string>;
 };
 
 export const childTypeByParent: Partial<Record<SermonNodeType, SermonNodeType>> = {
   'big-idea': 'movement',
   movement: 'support',
   support: 'deep-dive',
+  'deep-dive': 'leaf',
 };

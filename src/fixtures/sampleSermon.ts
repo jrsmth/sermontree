@@ -11,9 +11,11 @@ function node(type: SermonNodeType, order: number, headline: string, children: S
   return {
     id: fixtureId(type),
     type,
+    label: labelForType(type),
+    code: codeForType(type, order),
     order,
     headline,
-    notes: `${headline}\n\nSpeaker notes for ${headline}. Add illustrations, transitions, quotations, applications, and pastoral prompts here.`,
+    notes: '',
     children,
   };
 }
@@ -30,36 +32,43 @@ export function createSampleSermon(): Sermon {
         return node(
           'deep-dive',
           deepIndex,
-          `Deep Dive ${movementNumber}.${supportNumber}.${deepNumber}`,
+          `Fifteen-minute ${movementNumber}.${supportNumber}.${deepNumber}`,
         );
       });
 
       return node(
         'support',
         supportIndex,
-        `Support ${movementNumber}.${supportNumber}`,
+        `Five-minute ${movementNumber}.${supportNumber}`,
         deepDives,
       );
     });
 
-    return node('movement', movementIndex, `Movement ${movementNumber}`, supports);
+    return node('movement', movementIndex, `Three-point ${movementNumber}`, supports);
   });
 
   return {
-    id: 'sample-sermon',
-    title: 'Sample SermonTree Sermon',
-    passage: 'John 15:1-11',
-    preachedOn: '',
-    root: {
-      id: 'sample-big-idea',
-      type: 'big-idea',
-      order: 0,
-      headline: 'Abiding in Christ produces fruit, joy, and faithful witness.',
-      notes:
-        'Use this Big Idea to keep the whole sermon anchored.\n\nThe sample sermon is intentionally generic so the full tree structure can be tested without depending on polished sermon content.',
-      children: movements,
-    },
+    id: 'sample-big-idea',
+    type: 'big-idea',
+    label: 'One-line summary',
+    code: '',
+    order: 0,
+    headline: 'Abiding in Christ produces fruit, joy, and faithful witness.',
+    notes: '',
+    children: movements,
   };
 }
 
 export const sampleSermon = createSampleSermon();
+
+function labelForType(type: SermonNodeType): string {
+  if (type === 'big-idea') return 'One-line summary';
+  if (type === 'movement') return 'Three points';
+  if (type === 'support') return 'Five-minute';
+  return 'Fifteen-minute';
+}
+
+function codeForType(type: SermonNodeType, order: number): string {
+  if (type === 'movement') return String.fromCharCode(65 + order);
+  return String(order + 1);
+}

@@ -1,53 +1,36 @@
 import {
   childTypeByParent,
   type Sermon,
-  type SermonDocument,
   type SermonNode,
   type SermonNodeType,
 } from './sermon';
+import { normalizeSermon } from './source';
 import { maxChildren } from './tree';
 
 export type ValidationResult = { valid: true } | { valid: false; errors: string[] };
 
-const nodeTypes: SermonNodeType[] = ['big-idea', 'movement', 'support', 'deep-dive'];
+const nodeTypes: SermonNodeType[] = ['big-idea', 'movement', 'support', 'deep-dive', 'leaf'];
 
 export function validateSermon(sermon: unknown): ValidationResult {
   const errors: string[] = [];
-  if (!isObject(sermon)) {
-    return { valid: false, errors: ['Sermon must be an object.'] };
+  const normalized = normalizeSermon(sermon);
+  if (!normalized) {
+    return { valid: false, errors: ['Sermon JSON must be a one-line summary node or a SermonTree source object.'] };
   }
 
-  if (typeof sermon.id !== 'string') errors.push('Sermon id must be a string.');
-  if (typeof sermon.title !== 'string') errors.push('Sermon title must be a string.');
-  if ('passage' in sermon && sermon.passage !== undefined && typeof sermon.passage !== 'string') {
-    errors.push('Sermon passage must be a string.');
-  }
-  if ('preachedOn' in sermon && sermon.preachedOn !== undefined && typeof sermon.preachedOn !== 'string') {
-    errors.push('Sermon preachedOn date must be a string.');
-  }
-  validateNode(sermon.root, 'root', errors);
+  validateNode(normalized, 'sermon', errors);
 
-  if (isObject(sermon.root) && sermon.root.type !== 'big-idea') {
-    errors.push('A sermon must have exactly one Big Idea root node.');
+  if (normalized.type !== 'big-idea') {
+    errors.push('A sermon must start with one one-line summary node.');
   }
 
   return errors.length ? { valid: false, errors } : { valid: true };
 }
 
-export function validateDocument(document: unknown): ValidationResult {
-  if (!isObject(document)) {
-    return { valid: false, errors: ['Imported JSON must be an object.'] };
-  }
-  if (document.schemaVersion !== 1) {
-    return { valid: false, errors: ['Unsupported or missing schemaVersion. Expected 1.'] };
-  }
-  return validateSermon(document.sermon);
-}
-
-export function assertValidDocument(document: unknown): SermonDocument {
-  const result = validateDocument(document);
+export function assertValidSermon(document: unknown): Sermon {
+  const result = validateSermon(document);
   if (!result.valid) throw new Error(result.errors.join('\n'));
-  return document as SermonDocument;
+  return normalizeSermon(document)!;
 }
 
 function validateNode(node: unknown, path: string, errors: string[]): void {
@@ -57,6 +40,8 @@ function validateNode(node: unknown, path: string, errors: string[]): void {
   }
   if (typeof node.id !== 'string') errors.push(`${path}.id must be a string.`);
   if (!nodeTypes.includes(node.type as SermonNodeType)) errors.push(`${path}.type is invalid.`);
+  if (typeof node.label !== 'string') errors.push(`${path}.label must be a string.`);
+  if (typeof node.code !== 'string') errors.push(`${path}.code must be a string.`);
   if (typeof node.order !== 'number') errors.push(`${path}.order must be a number.`);
   if (typeof node.headline !== 'string') errors.push(`${path}.headline must be a string.`);
   if ('notes' in node && node.notes !== undefined && typeof node.notes !== 'string') {
@@ -66,9 +51,14 @@ function validateNode(node: unknown, path: string, errors: string[]): void {
     errors.push(`${path}.children must be an array.`);
     return;
   }
-  if (node.children.length > maxChildren) errors.push(`${path} may not have more than three children.`);
-  if (node.type === 'deep-dive' && node.children.length > 0) {
-    errors.push(`${path} is a Deep Dive node and cannot have structural children.`);
+  if (node.type !== 'deep-dive' && node.children.length > maxChildren) {
+    errors.push(`${path} may not have more than three children.`);
+  }
+  if (node.type === 'deep-dive' && node.children.length > 1) {
+    errors.push(`${path} may not have more than one keyed leaf.`);
+  }
+  if (node.type === 'leaf' && node.children.length > 0) {
+    errors.push(`${path} is a keyed leaf and cannot have children.`);
   }
 
   const expectedChildType = childTypeByParent[node.type as SermonNodeType];

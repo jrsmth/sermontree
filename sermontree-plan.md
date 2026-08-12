@@ -4,9 +4,9 @@ Build a new application called **SermonTree**.
 
 ## Product vision
 
-SermonTree is a local-first sermon preparation and preaching tool based around **progressive disclosure**.
+SermonTree is a local-first preaching tool based around **progressive disclosure**.
 
-A preacher prepares the same sermon at increasing levels of detail:
+A preacher moves through the same sermon at increasing levels of detail:
 
 1. **Big Idea** — one-sentence summary
 2. **Movement** — three headline points
@@ -59,9 +59,7 @@ For the MVP:
 - no AI features
 - no collaboration
 
-Persist the current sermon to `localStorage`.
-
-Support JSON import/export so sermons are portable.
+Load sermons from static JSON assets.
 
 If the repository is empty, scaffold an appropriate React + TypeScript application using a lightweight modern build setup.
 
@@ -71,15 +69,10 @@ If the repository is empty, scaffold an appropriate React + TypeScript applicati
 
 Introduce an explicit domain model rather than coupling the sermon tree directly to rendering state.
 
-A `Sermon` should contain at least:
+A `Sermon` should be the Big Idea node:
 
 ```ts
-type Sermon = {
-  id: string;
-  title: string;
-  passage?: string;
-  root: SermonNode;
-};
+type Sermon = SermonNode;
 ```
 
 A `SermonNode` should contain at least:
@@ -118,8 +111,8 @@ big-idea
 
 Rules:
 
-- A sermon has exactly one `big-idea` root node.
-- A structural node may have between 0 and 3 children while editing.
+- A sermon is exactly one `big-idea` node.
+- A structural node may have between 0 and 3 children in static sermon data.
 - A node may never have more than 3 children.
 - `deep-dive` nodes cannot have structural children.
 - Detailed speaking notes belong to nodes, especially Deep Dive nodes.
@@ -138,50 +131,9 @@ Keep tree validation and tree-manipulation logic separate from rendering compone
 
 The application should have two clear modes:
 
-1. **Prepare**
-2. **Preach**
+The application should have one clear mode: **Preach**.
 
-Both modes operate on the same sermon data.
-
----
-
-# Prepare mode
-
-Create a sermon editor for constructing and refining the tree.
-
-The user should be able to:
-
-- create a sermon
-- edit sermon title
-- edit Bible passage/reference
-- edit the Big Idea
-- add children beneath applicable nodes
-- edit node headlines
-- remove nodes
-- reorder siblings
-- edit detailed notes
-- see how complete each branch is
-- persist edits automatically
-- import sermon JSON
-- export sermon JSON
-
-A branch should visibly communicate incomplete structure where helpful, for example:
-
-```text
-2 / 3
-```
-
-or
-
-```text
-Add third supporting point
-```
-
-Do not make the editor visually elaborate initially.
-
-Correct tree manipulation and a clear preparation workflow are more important than elaborate styling or drag-and-drop behaviour.
-
-Avoid introducing complex drag-and-drop unless it clearly improves the MVP. Simple reorder controls are acceptable.
+Sermon content is authored in static JSON files and loaded into the preaching view.
 
 ---
 
@@ -193,10 +145,7 @@ This is the primary product experience.
 
 The opening state should prominently show:
 
-- sermon title
-- Bible passage
 - Big Idea
-- three Movement nodes
 
 Do **not** display all 27 Deep Dive nodes by default.
 
@@ -302,7 +251,6 @@ Possible component structure:
 
 ```text
 SermonApp
-├── PrepareView
 ├── PreachView
 │   ├── PreachToolbar
 │   ├── Breadcrumb
@@ -415,28 +363,13 @@ The semantic model should remain reusable for sermons of different actual length
 
 ---
 
-# Persistence
-
-Persist the currently edited sermon locally.
-
-Use `localStorage` for the MVP.
-
-Requirements:
-
-- auto-save sermon changes
-- restore the sermon after reload
-- handle missing/corrupt stored data gracefully
-- provide a way to reset or create a fresh sermon
-
----
-
-# JSON import/export
+# JSON assets
 
 Define a stable, human-readable JSON format for sermons.
 
-Export should preserve the complete structure and notes.
+Static sermon assets should preserve the complete structure and notes.
 
-Import should validate incoming data before replacing current state.
+Assets should validate before replacing current state.
 
 If validation fails:
 
@@ -445,12 +378,16 @@ If validation fails:
 
 Document the JSON format.
 
-If helpful, include a simple schema version:
+Exports and imports should use the raw Big Idea node:
 
 ```json
 {
-  "schemaVersion": 1,
-  "sermon": {}
+  "id": "sermon-big-idea",
+  "type": "big-idea",
+  "order": 0,
+  "headline": "",
+  "notes": "",
+  "children": []
 }
 ```
 
@@ -471,8 +408,6 @@ The fixture exists to exercise:
 - rendering
 - expansion
 - keyboard navigation
-- import/export
-- editing
 - maximum tree depth
 
 ---
@@ -512,7 +447,6 @@ A reasonable structure might resemble:
 src/
 ├── components/
 │   ├── sermon-tree/
-│   ├── prepare/
 │   └── preach/
 ├── domain/
 │   ├── sermon.ts
@@ -530,7 +464,7 @@ This is illustrative rather than mandatory.
 Important architectural principles:
 
 - separate domain state from UI expansion state
-- separate persistence from rendering
+- separate asset loading from rendering
 - keep components small
 - prefer pure tree utilities
 - avoid premature abstractions
@@ -602,12 +536,9 @@ Work through the implementation in this order:
 9. Implement selection and current-path behaviour.
 10. Implement notes display.
 11. Implement keyboard navigation.
-12. Implement Prepare mode.
-13. Implement local persistence.
-14. Implement JSON import/export.
-15. Refine the Preach view for readability and lectern use.
-16. Run tests and address regressions.
-17. Document the resulting architecture and usage.
+12. Refine the Preach view for readability and lectern use.
+13. Run tests and address regressions.
+14. Document the resulting architecture and usage.
 
 Do not spend significant time polishing aesthetics until the core tree interactions work correctly.
 
@@ -620,9 +551,7 @@ Before considering the task complete, verify that:
 - the application builds cleanly
 - automated tests pass
 - a complete 27-leaf sermon can be represented
-- the editor can create and change the structure safely
-- refresh does not lose the sermon
-- import/export works
+- the static sermon asset loads cleanly
 - Preach mode initially shows the high-level sermon rather than all detail
 - individual branches can be opened independently
 - current location is always clear

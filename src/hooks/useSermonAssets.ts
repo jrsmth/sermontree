@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
+  listSermonAssets,
   loadSermonAsset,
-  loadSermonAssetManifest,
   type SermonAsset,
 } from '../persistence/assets';
 
@@ -11,28 +11,9 @@ export function useSermonAssets() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    let cancelled = false;
-
-    loadSermonAssetManifest()
-      .then((sermons) => {
-        if (!cancelled) {
-          setAssets(sermons);
-          setError('');
-        }
-      })
-      .catch((caught: unknown) => {
-        if (!cancelled) {
-          setAssets([]);
-          setError(caught instanceof Error ? caught.message : 'Could not load sermon assets.');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    setAssets(listSermonAssets());
+    setError('');
+    setLoading(false);
   }, []);
 
   return { assets, loading, error, loadSermonAsset };

@@ -1,33 +1,28 @@
-import { useMemo, useState } from 'react';
-import { PrepareView } from './components/prepare/PrepareView';
+import { useEffect, useRef } from 'react';
 import { PreachView } from './components/preach/PreachView';
-import { createSampleSermon } from './fixtures/sampleSermon';
-import { useLocalSermon } from './hooks/useLocalSermon';
 import { useSermonAssets } from './hooks/useSermonAssets';
+import { useSermonState } from './hooks/useSermonState';
 import type { Sermon } from './domain/sermon';
 
-type Mode = 'prepare' | 'preach';
-
 export function SermonApp() {
-  const { sermon, setSermon, warning, setWarning, resetToBlank } = useLocalSermon();
+  const { sermon, setSermon, warning, setWarning } = useSermonState();
   const { assets, loading: assetsLoading, error: assetsError, loadSermonAsset } = useSermonAssets();
-  const [mode, setMode] = useState<Mode>('preach');
-  const counts = useMemo(() => countCompleteLeaves(sermon), [sermon]);
+  const loadedInitialAsset = useRef(false);
 
-  function loadSample() {
-    setSermon(createSampleSermon());
-    setWarning('');
-  }
+  useEffect(() => {
+    if (loadedInitialAsset.current || assetsLoading || assets.length === 0) return;
+    loadedInitialAsset.current = true;
+    void loadAssetSermon(assets[0].file);
+  }, [assets, assetsLoading]);
 
   async function loadAssetSermon(assetId: string) {
     if (!assetId) return;
-    const asset = assets.find((candidate) => candidate.id === assetId);
+    const asset = assets.find((candidate) => candidate.file === assetId);
     if (!asset) return;
 
     try {
       setSermon(await loadSermonAsset(asset));
       setWarning('');
-      setMode('preach');
     } catch (caught) {
       setWarning(caught instanceof Error ? caught.message : 'Could not load sermon asset.');
     }
@@ -38,12 +33,9 @@ export function SermonApp() {
       <header className="app-header">
         <div>
           <p className="eyebrow">SermonTree</p>
-          <h1>{sermon.title}</h1>
+          <h1>{sermon.title || sermon.headline || 'Untitled sermon'}</h1>
           <p className="muted">
-            {sermon.passage || 'No passage set'}
-            {sermon.preachedOn ? ` · ${formatDate(sermon.preachedOn)}` : ''}
-            {' · '}
-            {counts} deep dive points
+            {[formatPassage(sermon.passage), sermon.passage?.summary, sermon.date].filter(Boolean).join(' · ')}
           </p>
         </div>
         <div className="header-controls">
@@ -56,53 +48,35 @@ export function SermonApp() {
             >
               <option value="">{assetsLoading ? 'Loading sermons...' : 'Load sermon...'}</option>
               {assets.map((asset) => (
-                <option key={asset.id} value={asset.id}>
-                  {asset.title}
+                <option key={asset.file} value={asset.file}>
+                  {fileLabel(asset.file)}
                 </option>
               ))}
             </select>
           </label>
-          <nav className="mode-switch" aria-label="Application mode">
-            <button className={mode === 'prepare' ? 'active' : ''} onClick={() => setMode('prepare')}>
-              Prepare
-            </button>
-            <button className={mode === 'preach' ? 'active' : ''} onClick={() => setMode('preach')}>
-              Preach
-            </button>
-          </nav>
         </div>
       </header>
 
       {warning ? <p className="status-message error">{warning}</p> : null}
       {assetsError ? <p className="status-message error">{assetsError}</p> : null}
 
-      {mode === 'prepare' ? (
-        <PrepareView
-          sermon={sermon}
-          onChange={setSermon}
-          onReset={resetToBlank}
-          onLoadSample={loadSample}
-          onMessage={setWarning}
-        />
-      ) : (
-        <PreachView sermon={sermon} />
-      )}
+      <PreachView sermon={sermon} />
     </main>
   );
 }
 
-function countCompleteLeaves(sermon: Sermon): number {
-  let count = 0;
-  const visit = (node: Sermon['root']) => {
-    if (node.type === 'deep-dive') count += 1;
-    node.children.forEach(visit);
-  };
-  visit(sermon.root);
-  return count;
+function fileLabel(file: string): string {
+  return file.replace(/\.json$/i, '').replace(/[-_]+/g, ' ');
 }
 
-function formatDate(value: string): string {
-  const date = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(date);
+function formatPassage(passage: Sermon['passage']): string {
+  if (!passage) return '';
+  const verses = passage.verses.length ? `:${formatVerses(passage.verses)}` : '';
+  return `${passage.book} ${passage.chapter}${verses}`;
+}
+
+function formatVerses(verses: number[]): string {
+  if (verses.length === 0) return '';
+  if (verses.length === 1) return String(verses[0]);
+  return `${verses[0]}-${verses[verses.length - 1]}`;
 }

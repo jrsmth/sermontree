@@ -1,69 +1,57 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Breadcrumb } from '../common/Breadcrumb';
-import { NotesPanel } from '../common/NotesPanel';
-import { nodeTypeLabels, type Sermon, type SermonNode } from '../../domain/sermon';
+import { hierarchy, tree, type HierarchyPointNode } from 'd3-hierarchy';
+import type { Sermon, SermonNode } from '../../domain/sermon';
 import { findNode, findParent, findPath, numberingForPath } from '../../domain/tree';
 
+type CanvasNode = {
+  node: SermonNode;
+  skeleton: boolean;
+};
+
+type CanvasTreeNode = CanvasNode & {
+  children?: CanvasTreeNode[];
+};
+
+type LayoutNode = HierarchyPointNode<CanvasNode>;
+
+const nodeWidth = 260;
+const nodeHeight = 112;
+const nodeGapX = 90;
+const nodeGapY = 12;
+const canvasPadding = 32;
+
 export function PreachView({ sermon }: { sermon: Sermon }) {
-  const [selectedId, setSelectedId] = useState(sermon.root.id);
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set([sermon.root.id]));
-  const selectedNode = findNode(sermon.root, selectedId) ?? sermon.root;
-  const path = findPath(sermon.root, selectedNode.id);
-  const activeLevel = path[path.length - 1] ?? sermon.root;
+  const [selectedId, setSelectedId] = useState(sermon.id);
+  const selectedNode = findNode(sermon, selectedId) ?? sermon;
+  const path = findPath(sermon, selectedNode.id);
   const nodeRefs = useRef(new Map<string, HTMLButtonElement>());
 
   useEffect(() => {
-    setSelectedId(sermon.root.id);
-    setExpandedIds(new Set([sermon.root.id]));
-  }, [sermon.id, sermon.root.id]);
+    setSelectedId(sermon.id);
+  }, [sermon.id]);
 
   useEffect(() => {
     nodeRefs.current.get(selectedNode.id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  }, [selectedNode.id, expandedIds]);
+  }, [selectedNode.id]);
 
-  const visibleColumns = useMemo(() => buildVisibleColumns(sermon.root, expandedIds, selectedNode.id), [
-    sermon.root,
-    expandedIds,
-    selectedNode.id,
-  ]);
+  const layout = useMemo(() => buildCanvasLayout(sermon, selectedNode.id), [sermon, selectedNode.id]);
 
   function selectNode(nodeId: string) {
     setSelectedId(nodeId);
   }
 
-  function expand(nodeId: string) {
-    setExpandedIds((current) => new Set(current).add(nodeId));
-  }
-
-  function collapse(nodeId: string) {
-    setExpandedIds((current) => {
-      const next = new Set(current);
-      removeDescendants(findNode(sermon.root, nodeId), next);
-      next.delete(nodeId);
-      next.add(sermon.root.id);
-      return next;
-    });
-  }
-
-  function returnTo(nodeId: string) {
-    const targetPath = findPath(sermon.root, nodeId);
-    setSelectedId(nodeId);
-    setExpandedIds(new Set(targetPath.slice(0, -1).map((node) => node.id).concat(sermon.root.id)));
-  }
-
   function handleKeyDown(event: KeyboardEvent) {
-    const parent = findParent(sermon.root, selectedNode.id);
-    const siblings = parent?.children ?? [sermon.root];
+    const parent = findParent(sermon, selectedNode.id);
+    const siblings = parent?.children ?? [sermon];
     const siblingIndex = siblings.findIndex((node) => node.id === selectedNode.id);
 
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (selectedNode.children.length) expand(selectedNode.id);
+      if (selectedNode.children.length) setSelectedId(selectedNode.children[0].id);
     }
     if (event.key === 'ArrowRight') {
       event.preventDefault();
       if (selectedNode.children.length) {
-        expand(selectedNode.id);
         setSelectedId(selectedNode.children[0].id);
       }
     }
@@ -81,94 +69,154 @@ export function PreachView({ sermon }: { sermon: Sermon }) {
     }
     if (event.key === 'Escape') {
       event.preventDefault();
-      if (expandedIds.has(selectedNode.id)) collapse(selectedNode.id);
-      else if (parent) setSelectedId(parent.id);
+      if (parent) setSelectedId(parent.id);
     }
     if (event.key === 'Home') {
       event.preventDefault();
-      returnTo(sermon.root.id);
+      setSelectedId(sermon.id);
     }
   }
 
   return (
     <section className="preach-layout" onKeyDown={handleKeyDown}>
       <div className="preach-main">
-        <div className="preach-toolbar">
-          <Breadcrumb path={path} onSelect={returnTo} />
-          <div className="toolbar-actions">
-            <button type="button" onClick={() => returnTo(sermon.root.id)}>Big Idea</button>
-            <button type="button" onClick={() => collapse(activeLevel.id)}>Collapse</button>
+        <div className="tree-stage" role="tree" aria-label="Sermon structure">
+          <div className="tree-canvas" style={{ width: layout.width, height: layout.height }}>
+            <svg className="tree-links" width={layout.width} height={layout.height} aria-hidden="true">
+              {layout.links.map((link) => (
+                <path key={`${link.source.data.node.id}-${link.target.data.node.id}`} d={linkPath(link.source, link.target)} />
+              ))}
+            </svg>
+            {layout.nodes.map((layoutNode) => {
+              const { node, skeleton } = layoutNode.data;
+              const nodePath = findPath(sermon, node.id);
+              const isAncestor = path.some((pathNode) => pathNode.id === node.id) && node.id !== selectedNode.id;
+              const isCurrent = node.id === selectedNode.id;
+              return (
+                <button
+                  key={node.id}
+                  ref={(element) => {
+                    if (element) nodeRefs.current.set(node.id, element);
+                  }}
+                  className={`preach-node ${node.type} ${isCurrent ? 'current' : ''} ${isAncestor ? 'ancestor' : ''} ${
+                    skeleton ? 'skeleton' : ''
+                  }`}
+                  style={{
+                    left: layoutNode.y + canvasPadding,
+                    top: layoutNode.x + canvasPadding,
+                  }}
+                  role="treeitem"
+                  aria-selected={isCurrent}
+                  tabIndex={isCurrent ? 0 : -1}
+                  onFocus={() => selectNode(node.id)}
+                  onClick={() => selectNode(node.id)}
+                >
+                  <span className="node-meta">{metaForNode(node, nodePath)}</span>
+                  {skeleton && node.type === 'leaf' ? (
+                    <span className="leaf-skeleton-icon" aria-hidden="true" />
+                  ) : skeleton ? (
+                    <span className="skeleton-lines" aria-hidden="true">
+                      <span />
+                      <span />
+                    </span>
+                  ) : (
+                    <strong>{node.headline}</strong>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
-
-        <div className="tree-stage" role="tree" aria-label="Sermon structure">
-          <svg className="tree-connectors" aria-hidden="true">
-            {visibleColumns.slice(1).flatMap((column, columnIndex) =>
-              column.map((node, rowIndex) => (
-                <line
-                  key={`${node.id}-${columnIndex}-${rowIndex}`}
-                  x1={`${(columnIndex + 0.58) * (100 / visibleColumns.length)}%`}
-                  y1="50%"
-                  x2={`${(columnIndex + 1.05) * (100 / visibleColumns.length)}%`}
-                  y2={`${((rowIndex + 1) / (column.length + 1)) * 100}%`}
-                />
-              )),
-            )}
-          </svg>
-          {visibleColumns.map((column, columnIndex) => (
-            <div className="tree-column" key={columnIndex}>
-              {column.map((node) => {
-                const nodePath = findPath(sermon.root, node.id);
-                const isAncestor = path.some((pathNode) => pathNode.id === node.id) && node.id !== selectedNode.id;
-                const isCurrent = node.id === selectedNode.id;
-                return (
-                  <button
-                    key={node.id}
-                    ref={(element) => {
-                      if (element) nodeRefs.current.set(node.id, element);
-                    }}
-                    className={`preach-node ${node.type} ${isCurrent ? 'current' : ''} ${isAncestor ? 'ancestor' : ''}`}
-                    role="treeitem"
-                    aria-selected={isCurrent}
-                    tabIndex={isCurrent ? 0 : -1}
-                    onFocus={() => selectNode(node.id)}
-                    onClick={() => {
-                      selectNode(node.id);
-                      if (node.children.length) expand(node.id);
-                    }}
-                  >
-                    <span className="node-meta">{nodeTypeLabels[node.type]} {numberingForPath(nodePath)}</span>
-                    <strong>{node.headline || 'Untitled node'}</strong>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
       </div>
-      <NotesPanel node={selectedNode} />
     </section>
   );
 }
 
-function buildVisibleColumns(root: SermonNode, expandedIds: Set<string>, selectedId: string): SermonNode[][] {
-  const path = findPath(root, selectedId);
-  const columns: SermonNode[][] = [[root]];
+function buildCanvasLayout(root: SermonNode, selectedId: string) {
+  const source = hierarchy(buildCanvasTree(root, selectedId));
+  const layoutRoot = tree<CanvasNode>().nodeSize([nodeHeight + nodeGapY, nodeWidth + nodeGapX])(source);
+  const nodes = layoutRoot.descendants();
+  compactDepthColumns(nodes);
+  const maxX = Math.max(...nodes.map((node) => node.x));
+  const maxY = Math.max(...nodes.map((node) => node.y));
 
-  path.forEach((node) => {
-    if (expandedIds.has(node.id) && node.children.length) {
-      columns.push(node.children);
-    }
-  });
-
-  if (columns.length === 1 && root.children.length) columns.push(root.children);
-  return columns;
+  return {
+    nodes,
+    links: layoutRoot.links(),
+    width: maxY + nodeWidth + canvasPadding * 2,
+    height: maxX + nodeHeight + canvasPadding * 2,
+  };
 }
 
-function removeDescendants(node: SermonNode | undefined, expandedIds: Set<string>) {
-  if (!node) return;
-  node.children.forEach((child) => {
-    expandedIds.delete(child.id);
-    removeDescendants(child, expandedIds);
+function compactDepthColumns(nodes: LayoutNode[]) {
+  const columns = new Map<number, LayoutNode[]>();
+
+  nodes.forEach((node) => {
+    const column = columns.get(node.depth) ?? [];
+    column.push(node);
+    columns.set(node.depth, column);
   });
+
+  columns.forEach((column, depth) => {
+    column.forEach((node, index) => {
+      node.x = index * (nodeHeight + nodeGapY);
+      node.y = depth * (nodeWidth + nodeGapX);
+    });
+  });
+}
+
+function buildCanvasTree(root: SermonNode, selectedId: string): CanvasTreeNode {
+  const path = findPath(root, selectedId);
+  const pathIds = new Set(path.map((node) => node.id));
+  const selectedNode = path[path.length - 1] ?? root;
+  const selectedLevel = selectedNode.type === 'leaf' ? 'deep-dive' : selectedNode.type;
+  const contentIds = new Set([root.id]);
+
+  path.slice(1).forEach((node) => {
+    const parent = findParent(root, node.id);
+    parent?.children.forEach((sibling) => contentIds.add(sibling.id));
+  });
+
+  collectNodesAtType(root, selectedLevel).forEach((node) => contentIds.add(node.id));
+  if (selectedNode.type === 'leaf') contentIds.add(selectedNode.id);
+
+  function visit(node: SermonNode, forceTraverse: boolean): CanvasTreeNode {
+    const skeleton = !contentIds.has(node.id);
+    const showChildren = pathIds.has(node.id) || forceTraverse || contentIds.has(node.id);
+    return {
+      node,
+      skeleton,
+      children: showChildren ? node.children.map((child) => visit(child, forceTraverse || !pathIds.has(node.id))) : [],
+    };
+  }
+
+  return visit(root, false);
+}
+
+function collectNodesAtType(root: SermonNode, type: SermonNode['type']): SermonNode[] {
+  const matches: SermonNode[] = [];
+
+  function visit(node: SermonNode) {
+    if (node.type === type) matches.push(node);
+    node.children.forEach(visit);
+  }
+
+  visit(root);
+  return matches;
+}
+
+function linkPath(source: LayoutNode, target: LayoutNode): string {
+  const startX = source.y + canvasPadding + nodeWidth;
+  const startY = source.x + canvasPadding + nodeHeight / 2;
+  const endX = target.y + canvasPadding;
+  const endY = target.x + canvasPadding + nodeHeight / 2;
+  const midX = (startX + endX) / 2;
+  return `M${startX},${startY} C${midX},${startY} ${midX},${endY} ${endX},${endY}`;
+}
+
+function metaForNode(node: SermonNode, path: SermonNode[]): string {
+  if (node.type === 'big-idea') return node.label;
+  if (node.type === 'movement') return node.label;
+  if (node.type === 'leaf') return node.label;
+  return node.code || numberingForPath(path);
 }
