@@ -187,6 +187,7 @@ select {
 .preach-node strong {
   font-size: 1.2rem;
   line-height: 1.2;
+  white-space: pre-line;
 }
 
 .preach-node.current {
